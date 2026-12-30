@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ပိုက်ဆံစုဘူး (Savings Jar)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", "Noto Sans Myanmar", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(160deg, #ecfdf5 0%, #f0f9ff 100%);
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 440px;
+      border-radius: 24px;
+      padding: 28px 22px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #d1fae5;
+      color: #065f46;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      font-size: 13.5px;
+      color: #64748b;
+      margin-top: 6px;
+    }
+
+    .sync-pill {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+
+    .sync-pill.live {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .sync-pill.offline {
+      background: #fff7ed;
+      color: #9a3412;
+      border-color: #fed7aa;
+    }
+
+    .group-bar {
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .group-bar-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0369a1;
+      margin-bottom: 6px;
+    }
+
+    .group-bar-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .group-bar-row input[type="text"] {
+      padding: 8px 10px;
+      font-size: 13px;
+      background: #ffffff;
+      border-color: #7dd3fc;
+    }
+
+    .total-box {
+      background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 20px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+      transition: transform 0.2s ease;
+    }
+
+    .total-box.bump {
+      transform: scale(1.025);
+    }
+
+    .total-label {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+
+    .total-amount {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      word-break: break-word;
+    }
+
+    .currency {
+      font-size: 15px;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-left: 4px;
+    }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .wallet-card {
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+    }
+
+    .wallet-card.cash {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+
+    .wallet-card.kbz {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+
+    .wallet-card.aya {
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+
+    .wallet-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+
+    .wallet-card.cash .wallet-name { color: #065f46; }
+    .wallet-card.kbz .wallet-name { color: #1e40af; }
+    .wallet-card.aya .wallet-name { color: #9a3412; }
+
+    .wallet-balance {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .summary-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 3px;
+    }
+
+    .summary-value {
+      font-size: 14px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .summary-value.in { color: #047857; }
+    .summary-value.out { color: #dc2626; }
+
+    .members-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .members-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .members-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .members-note {
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .member-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .member-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    .member-row-name {
+      font-weight: 600;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .member-row-amount {
+      font-weight: 700;
+      color: #047857;
+      white-space: nowrap;
+    }
+
+    .member-add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .member-add-row input[type="text"] {
+      padding: 9px 12px;
+      font-size: 13.5px;
+      background: #ffffff;
+    }
+
+    .member-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .member-btn {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 999px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .member-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .member-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .goal-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .goal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .goal-percent {
+      color: #059669;
+      font-weight: 700;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981 0%, #0d9488 100%);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.done {
+      background: linear-gradient(90deg, #f59e0b 0%, #10b981 100%);
+    }
+
+    .goal-remaining {
+      font-size: 12.5px;
+      color: #475569;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .goal-remaining.done {
+      color: #047857;
+      font-weight: 700;
+    }
+
+    .goal-edit-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .goal-edit-row input[type="number"] {
+      padding: 9px 12px;
+      font-size: 14px;
+    }
+
+    .btn-secondary {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-secondary:hover { background: #1e293b; }
+    .btn-secondary:active { transform: scale(0.97); }
+
+    .selector-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .account-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .account-btn {
+      padding: 9px 6px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 10px;
+      border: 1.5px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .account-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .account-btn.active[data-account="cash"] {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+
+    .account-btn.active[data-account="kbz"] {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .account-btn.active[data-account="aya"] {
+      background: #ea580c;
+      border-color: #ea580c;
+      color: #ffffff;
+    }
+
+    .field-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .action-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 15px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      outline: none;
+      color: #0f172a;
+      background: #f8fafc;
+      transition: border-color 0.2s, background 0.2s;
+      min-width: 0;
+    }
+
+    input[type="number"]:focus,
+    input[type="text"]:focus {
+      border-color: #059669;
+      background: #ffffff;
+    }
+
+    .btn-primary,
+    .btn-withdraw {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover { background: #047857; }
+
+    .btn-withdraw {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+    }
+
+    .btn-withdraw:hover { background: #fee2e2; }
+
+    .btn-primary:active,
+    .btn-withdraw:active {
+      transform: scale(0.97);
+    }
+
+    .quick-label {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 7px;
+    }
+
+    .quick-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-quick {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .btn-quick:hover {
+      background: #d1fae5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+
+    .btn-quick:active { transform: scale(0.96); }
+
+    .status-msg {
+      min-height: 22px;
+      font-size: 13px;
+      text-align: center;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+
+    .status-msg.ok { color: #047857; }
+    .status-msg.err { color: #dc2626; }
+
+    .transfer-card {
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .transfer-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #5b21b6;
+      margin-bottom: 10px;
+    }
+
+    .transfer-select-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .transfer-arrow {
+      font-size: 15px;
+      font-weight: 700;
+      color: #6d28d9;
+      text-align: center;
+    }
+
+    .transfer-select-row select {
+      width: 100%;
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1.5px solid #c4b5fd;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .transfer-action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .transfer-action-row input[type="number"] {
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #ffffff;
+      border-color: #c4b5fd;
+    }
+
+    .btn-transfer {
+      background: #6d28d9;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-transfer:hover { background: #5b21b6; }
+    .btn-transfer:active { transform: scale(0.97); }
+
+    .history-amount.transfer { color: #334155; }
+
+    .account-tag.transfer {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .transfer-out {
+      color: #dc2626;
+      font-weight: 700;
+    }
+
+    .transfer-in {
+      color: #047857;
+      font-weight: 700;
+    }
+
+    .wallet-balance {
+      transition: color 0.25s ease;
+    }
+
+    .wallet-balance.flash-out {
+      color: #dc2626;
+    }
+
+    .wallet-balance.flash-in {
+      color: #047857;
+    }
+
+    .history-section {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 14px;
+      margin-bottom: 14px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .history-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .history-count {
+      font-size: 12px;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .history-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .history-amount {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .history-amount.deposit { color: #047857; }
+    .history-amount.withdraw { color: #dc2626; }
+
+    .account-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .account-tag.cash {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .account-tag.kbz {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .account-tag.aya {
+      background: #ffedd5;
+      color: #9a3412;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-delete:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .history-empty {
+      text-align: center;
+      font-size: 13px;
+      color: #94a3b8;
+      padding: 14px 8px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px dashed #cbd5e1;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: center;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 14px;
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: #64748b;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-reset:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-card">
+    <div class="header">
+      <div class="badge">အဆင့် ၉ · Cloud အတူတူစုဘူး (Firebase)</div>
+      <h1>ပိုက်ဆံစုဘူး</h1>
+      <p class="subtitle">မိသားစုနဲ့ သူငယ်ချင်းတွေ အတူတူစုထားငွေကို တစ်နေရာတည်းမှာ ကြည့်ပါ</p>
+      <div class="sync-pill" id="syncPill">☁️ Cloud ချိတ်ဆက်နေပါတယ်...</div>
+    </div>
+
+    <section class="group-bar" aria-label="အဖွဲ့ကုဒ်">
+      <div class="group-bar-label">အဖွဲ့ကုဒ် (တူတဲ့ကုဒ်ထည့်ထားသူအားလုံး အတူတူမြင်ရပါမယ်)</div>
+      <div class="group-bar-row">
+        <input
+          type="text"
+          id="groupIdInput"
+          value="171021"
+          placeholder="ဥပမာ- 171021"
+          maxlength="32"
+          aria-label="အဖွဲ့ကုဒ်"
+        />
+        <button type="button" class="btn-secondary" id="joinGroupBtn">ဝင်မယ်</button>
+      </div>
+    </section>
+
+    <section class="total-box" id="totalBox" aria-live="polite">
+      <div class="total-label">စုစုပေါင်း စုမိထားငွေ (အကုန်ပေါင်း)</div>
+      <div class="total-amount">
+        <span id="totalDisplay">0</span><span class="currency">ကျပ်</span>
+      </div>
+    </section>
+
+    <section class="wallet-grid" aria-label="ငွေသိမ်းထားရာနေရာအလိုက်လက်ကျန်">
+      <div class="wallet-card cash">
+        <div class="wallet-name">ငွေသား</div>
+        <div class="wallet-balance" id="cashBalance">0 ကျပ်</div>
+      </div>
+      <div class="wallet-card kbz">
+        <div class="wallet-name">KBZ</div>
+        <div class="wallet-balance" id="kbzBalance">0 ကျပ်</div>
+      </div>
+      <div class="wallet-card aya">
+        <div class="wallet-name">AYA</div>
+        <div class="wallet-balance" id="ayaBalance">0 ကျပ်</div>
+      </div>
+    </section>
+
+    <section class="summary-row" aria-label="အဝင်အထွက်အနှစ်ချုပ်">
+      <div class="summary-box">
+        <div class="summary-label">စုစုပေါင်း အဝင်</div>
+        <div class="summary-value in" id="totalDepositDisplay">0 ကျပ်</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">စုစုပေါင်း အထွက်</div>
+        <div class="summary-value out" id="totalWithdrawDisplay">0 ကျပ်</div>
+      </div>
+    </section>
+
+    <section class="members-card" aria-label="အဖွဲ့ဝင်အလိုက်စုထားငွေ">
+      <div class="members-header">
+        <span class="members-title">အဖွဲ့ဝင်အလိုက် စုမိထားငွေ</span>
+        <span class="members-note" id="memberCount">3 ဦး</span>
+      </div>
+      <div class="member-list" id="memberList"></div>
+      <div class="member-add-row">
+        <input
+          type="text"
+          id="newMemberInput"
+          placeholder="အဖွဲ့ဝင်အသစ် (ဥပမာ- ညီမလေး)"
+          maxlength="20"
+          aria-label="အဖွဲ့ဝင်အသစ်နာမည်"
+        />
+        <button type="button" class="btn-secondary" id="addMemberBtn">ထည့်</button>
+      </div>
+    </section>
+
+    <section class="goal-card" aria-label="စုမည့်ရည်မှန်းချက်">
+      <div class="goal-header">
+        <span>ရည်မှန်းချက်: <span id="goalDisplay">100,000</span> ကျပ်</span>
+        <span class="goal-percent" id="goalPercent">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="goal-remaining" id="goalRemaining">
+        ရည်မှန်းချက်ရောက်ဖို့ 100,000 ကျပ် လိုသေးပါတယ်
+      </div>
+      <div class="goal-edit-row">
+        <input
+          type="number"
+          id="goalInput"
+          placeholder="ရည်မှန်းချက်အသစ် (ဥပမာ- 200000)"
+          min="1"
+          inputmode="numeric"
+          aria-label="ရည်မှန်းချက်အသစ်"
+        />
+        <button type="button" class="btn-secondary" id="setGoalBtn">သတ်မှတ်မယ်</button>
+      </div>
+    </section>
+
+    <div class="selector-label">ဘယ်သူ့နာမည်နဲ့ မှတ်မလဲ ရွေးပါ</div>
+    <div class="member-selector" id="memberSelector" role="group" aria-label="အဖွဲ့ဝင်ရွေးချယ်ရန်"></div>
+
+    <div class="selector-label">ငွေအကောင့် / နေရာ ရွေးပါ</div>
+    <div class="account-selector" role="group" aria-label="ငွေအကောင့်ရွေးချယ်ရန်">
+      <button type="button" class="account-btn active" data-account="cash">ငွေသား</button>
+      <button type="button" class="account-btn" data-account="kbz">KBZ</button>
+      <button type="button" class="account-btn" data-account="aya">AYA</button>
+    </div>
+
+    <div class="field-stack">
+      <input
+        type="number"
+        id="amountInput"
+        placeholder="ပမာဏရိုက်ပါ (ဥပမာ- 5000)"
+        min="1"
+        inputmode="numeric"
+        aria-label="ငွေပမာဏ"
+      />
+      <input
+        type="text"
+        id="noteInput"
+        placeholder="မှတ်ချက် (ရွေးချယ်ရန်) ဥပမာ- လစာ / ကော်ဖီဖိုး"
+        maxlength="40"
+        aria-label="မှတ်ချက်"
+      />
+    </div>
+
+    <div class="action-buttons">
+      <button type="button" class="btn-primary" id="addBtn">ထည့်မယ်</button>
+      <button type="button" class="btn-withdraw" id="withdrawBtn">ထုတ်မယ်</button>
+    </div>
+
+    <div class="quick-label">ရွေးထားတဲ့အကောင့်ထဲ အမြန်ထည့်ရန်</div>
+    <div class="quick-buttons">
+      <button type="button" class="btn-quick" data-amount="1000">+1,000</button>
+      <button type="button" class="btn-quick" data-amount="5000">+5,000</button>
+      <button type="button" class="btn-quick" data-amount="10000">+10,000</button>
+    </div>
+
+    <section class="transfer-card" aria-label="အကောင့်အချင်းချင်းငွေလွှဲရန်">
+      <div class="transfer-title">အကောင့်အချင်းချင်း ငွေလွှဲမယ် (Transfer)</div>
+      <div class="transfer-select-row">
+        <select id="transferFrom" aria-label="လွှဲထုတ်မည့်အကောင့်">
+          <option value="kbz">KBZ မှ</option>
+          <option value="cash">ငွေသား မှ</option>
+          <option value="aya">AYA မှ</option>
+        </select>
+        <span class="transfer-arrow">→</span>
+        <select id="transferTo" aria-label="လက်ခံမည့်အကောင့်">
+          <option value="cash">ငွေသား သို့</option>
+          <option value="kbz">KBZ သို့</option>
+          <option value="aya">AYA သို့</option>
+        </select>
+      </div>
+      <div class="transfer-action-row">
+        <input
+          type="number"
+          id="transferAmountInput"
+          placeholder="လွှဲမည့်ပမာဏ"
+          min="1"
+          inputmode="numeric"
+          aria-label="လွှဲမည့်ငွေပမာဏ"
+        />
+        <button type="button" class="btn-transfer" id="transferBtn">လွှဲမယ်</button>
+      </div>
+    </section>
+
+    <div class="status-msg" id="statusMsg" role="status"></div>
+
+    <section class="history-section" aria-label="ငွေအဝင်အထွက်မှတ်တမ်း">
+      <div class="history-header">
+        <span class="history-title">ငွေအဝင်အထွက်မှတ်တမ်း</span>
+        <span class="history-count" id="historyCount">0 ခု</span>
+      </div>
+      <div class="filter-tabs" role="group" aria-label="မှတ်တမ်းစစ်ထုတ်ရန်">
+        <button type="button" class="filter-btn active" data-filter="all">အားလုံး</button>
+        <button type="button" class="filter-btn" data-filter="cash">ငွေသား</button>
+        <button type="button" class="filter-btn" data-filter="kbz">KBZ</button>
+        <button type="button" class="filter-btn" data-filter="aya">AYA</button>
+      </div>
+      <ul class="history-list" id="historyList"></ul>
+    </section>
+
+    <div class="footer-actions">
+      <button type="button" class="btn-reset" id="resetBtn">အစကနေ ပြန်စမယ် (Reset)</button>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAlVRL9d7iPOkp6frO7MTYIsuF24SOj1Qs",
+      authDomain: "savings-app-6cb3f.firebaseapp.com",
+      projectId: "savings-app-6cb3f",
+      storageBucket: "savings-app-6cb3f.firebasestorage.app",
+      messagingSenderId: "84553653560",
+      appId: "1:84553653560:web:695b791a703030f26ab5cd",
+      measurementId: "G-WYQJC9ELY9"
+    };
+
+    let db = null;
+    let unsubscribeSnapshot = null;
+    let cloudReady = false;
+    let currentGroupId = "171021";
+    const GROUP_KEY = "burmese_savings_group_id";
+    const STORAGE_KEY = "burmese_savings_jar_v1";
+    const ACCOUNT_LABELS = {
+      cash: "ငွေသား",
+      kbz: "KBZ",
+      aya: "AYA"
+    };
+
+    let totalSaved = 0;
+    let savingsGoal = 100000;
+    let history = [];
+    let members = ["ကျွန်တော်/မ", "မေမေ", "ဖေဖေ"];
+    let selectedMember = "ကျွန်တော်/မ";
+    let selectedAccount = "cash";
+    let activeFilter = "all";
+
+    const totalDisplay = document.getElementById("totalDisplay");
+    const syncPill = document.getElementById("syncPill");
+    const groupIdInput = document.getElementById("groupIdInput");
+    const joinGroupBtn = document.getElementById("joinGroupBtn");
+    const memberListEl = document.getElementById("memberList");
+    const memberCountEl = document.getElementById("memberCount");
+    const memberSelectorEl = document.getElementById("memberSelector");
+    const newMemberInput = document.getElementById("newMemberInput");
+    const addMemberBtn = document.getElementById("addMemberBtn");
+    const totalBox = document.getElementById("totalBox");
+    const cashBalanceEl = document.getElementById("cashBalance");
+    const kbzBalanceEl = document.getElementById("kbzBalance");
+    const ayaBalanceEl = document.getElementById("ayaBalance");
+    const totalDepositDisplay = document.getElementById("totalDepositDisplay");
+    const totalWithdrawDisplay = document.getElementById("totalWithdrawDisplay");
+    const goalDisplay = document.getElementById("goalDisplay");
+    const goalPercent = document.getElementById("goalPercent");
+    const progressFill = document.getElementById("progressFill");
+    const goalRemaining = document.getElementById("goalRemaining");
+    const goalInput = document.getElementById("goalInput");
+    const setGoalBtn = document.getElementById("setGoalBtn");
+    const amountInput = document.getElementById("amountInput");
+    const noteInput = document.getElementById("noteInput");
+    const addBtn = document.getElementById("addBtn");
+    const withdrawBtn = document.getElementById("withdrawBtn");
+    const historyList = document.getElementById("historyList");
+    const historyCount = document.getElementById("historyCount");
+    const resetBtn = document.getElementById("resetBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const quickButtons = document.querySelectorAll(".btn-quick");
+    const accountButtons = document.querySelectorAll(".account-btn");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const transferFrom = document.getElementById("transferFrom");
+    const transferTo = document.getElementById("transferTo");
+    const transferAmountInput = document.getElementById("transferAmountInput");
+    const transferBtn = document.getElementById("transferBtn");
+
+    let messageTimer = null;
+
+    function formatNumber(num) {
+      return Number(num).toLocaleString("en-US");
+    }
+
+    function formatTimeNow() {
+      const now = new Date();
+      return now.toLocaleString("en-GB", {
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function normalizeAccount(acc) {
+      return acc === "kbz" || acc === "aya" ? acc : "cash";
+    }
+
+    function computeBalances(list) {
+      const balances = { cash: 0, kbz: 0, aya: 0 };
+      list.forEach((item) => {
+        if (item.type === "transfer") {
+          const fromAcc = normalizeAccount(item.from);
+          const toAcc = normalizeAccount(item.to);
+          balances[fromAcc] -= item.amount;
+          balances[toAcc] += item.amount;
+        } else {
+          const acc = normalizeAccount(item.account);
+          if (item.type === "withdraw") {
+            balances[acc] -= item.amount;
+          } else {
+            balances[acc] += item.amount;
+          }
+        }
+      });
+      return balances;
+    }
+
+    function computeTotal(list) {
+      return list.reduce((sum, item) => {
+        if (item.type === "transfer") return sum;
+        return item.type === "withdraw" ? sum - item.amount : sum + item.amount;
+      }, 0);
+    }
+
+    function setSyncStatus(text, mode) {
+      if (!syncPill) return;
+      syncPill.textContent = text;
+      syncPill.className = "sync-pill" + (mode ? " " + mode : "");
+    }
+
+    function sanitizeGroupId(raw) {
+      const cleaned = String(raw || "")
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, "-");
+      return cleaned || "171021";
+    }
+
+    function saveData(skipCloud = false) {
+      try {
+        const data = { totalSaved, savingsGoal, history, members };
+        localStorage.setItem(STORAGE_KEY + "_" + currentGroupId, JSON.stringify(data));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        localStorage.setItem(GROUP_KEY, currentGroupId);
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+
+      if (!skipCloud && db && cloudReady) {
+        const ref = doc(db, "groups", currentGroupId);
+        setDoc(ref, {
+          savingsGoal,
+          members,
+          history,
+          updatedAt: Date.now()
+        }, { merge: true }).catch(() => {
+          setSyncStatus("🟠 အော့ဖ်လိုင်း (ဒီဖုန်းထဲပဲ သိမ်းနေပါတယ်)", "offline");
+        });
+      }
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Number.isFinite(parsed.savingsGoal) && parsed.savingsGoal > 0) {
+          savingsGoal = parsed.savingsGoal;
+        }
+        if (Array.isArray(parsed.members) && parsed.members.length > 0) {
+          const clean = parsed.members.map((m) => String(m).trim()).filter(Boolean);
+          if (clean.length > 0) {
+            members = clean;
+            selectedMember = members[0];
+          }
+        }
+        if (Array.isArray(parsed.history)) {
+          history = parsed.history
+            .filter((item) => item && Number.isFinite(item.amount) && item.amount > 0)
+            .map((item) => {
+              if (item.type === "transfer") {
+                return {
+                  ...item,
+                  type: "transfer",
+                  from: normalizeAccount(item.from),
+                  to: normalizeAccount(item.to)
+                };
+              }
+              return {
+                ...item,
+                type: item.type === "withdraw" ? "withdraw" : "deposit",
+                account: normalizeAccount(item.account)
+              };
+            });
+          totalSaved = Math.max(0, computeTotal(history));
+        } else if (Number.isFinite(parsed.totalSaved) && parsed.totalSaved >= 0) {
+          totalSaved = parsed.totalSaved;
+        }
+      } catch (e) {
+        // Keep default state if storage is unavailable or corrupted
+      }
+    }
+
+    function showMessage(text, type) {
+      statusMsg.textContent = text;
+      statusMsg.className = "status-msg " + type;
+      if (messageTimer) {
+        clearTimeout(messageTimer);
+      }
+      messageTimer = setTimeout(() => {
+        statusMsg.textContent = "";
+        statusMsg.className = "status-msg";
+      }, 3200);
+    }
+
+    function updateWalletUI() {
+      const balances = computeBalances(history);
+      cashBalanceEl.textContent = `${formatNumber(Math.max(0, balances.cash))} ကျပ်`;
+      kbzBalanceEl.textContent = `${formatNumber(Math.max(0, balances.kbz))} ကျပ်`;
+      ayaBalanceEl.textContent = `${formatNumber(Math.max(0, balances.aya))} ကျပ်`;
+    }
+
+    function updateSummaryUI() {
+      const totalIn = history
+        .filter((item) => item.type === "deposit")
+        .reduce((sum, item) => sum + item.amount, 0);
+      const totalOut = history
+        .filter((item) => item.type === "withdraw")
+        .reduce((sum, item) => sum + item.amount, 0);
+      totalDepositDisplay.textContent = `${formatNumber(totalIn)} ကျပ်`;
+      totalWithdrawDisplay.textContent = `${formatNumber(totalOut)} ကျပ်`;
+    }
+
+    function updateGoalUI() {
+      const safeGoal = savingsGoal > 0 ? savingsGoal : 1;
+      const rawPercent = Math.round((totalSaved / safeGoal) * 100);
+      const barWidth = Math.min(100, Math.max(0, rawPercent));
+      const remaining = Math.max(0, safeGoal - totalSaved);
+
+      goalDisplay.textContent = formatNumber(safeGoal);
+      goalPercent.textContent = barWidth + "%";
+      progressFill.style.width = barWidth + "%";
+
+      if (totalSaved >= safeGoal) {
+        progressFill.classList.add("done");
+        goalRemaining.classList.add("done");
+        goalRemaining.textContent = "🎉 ရည်မှန်းချက် ပြည့်သွားပါပြီ!";
+      } else {
+        progressFill.classList.remove("done");
+        goalRemaining.classList.remove("done");
+        goalRemaining.textContent = `ရည်မှန်းချက်ရောက်ဖို့ ${formatNumber(remaining)} ကျပ် လိုသေးပါတယ်`;
+      }
+    }
+
+    function renderHistory() {
+      const filtered = activeFilter === "all"
+        ? history
+        : history.filter((item) => {
+            if (item.type === "transfer") {
+              return normalizeAccount(item.from) === activeFilter || normalizeAccount(item.to) === activeFilter;
+            }
+            return normalizeAccount(item.account) === activeFilter;
+          });
+
+      historyCount.textContent = `${filtered.length} ခု`;
+      historyList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "history-empty";
+        empty.textContent = activeFilter === "all"
+          ? "မှတ်တမ်းမရှိသေးပါ—ပိုက်ဆံစထည့်လိုက်ပါ"
+          : `${ACCOUNT_LABELS[activeFilter]} အတွက် မှတ်တမ်းမရှိသေးပါ`;
+        historyList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const isTransfer = item.type === "transfer";
+        const isWithdraw = item.type === "withdraw";
+        const li = document.createElement("li");
+        li.className = "history-item";
+
+        const info = document.createElement("div");
+        info.className = "history-info";
+
+        const topRow = document.createElement("div");
+        topRow.className = "history-top";
+
+        const amountEl = document.createElement("div");
+        const tagEl = document.createElement("span");
+        const metaEl = document.createElement("div");
+        metaEl.className = "history-meta";
+
+        if (isTransfer) {
+          const fromAcc = normalizeAccount(item.from);
+          const toAcc = normalizeAccount(item.to);
+          const outSpan = document.createElement("span");
+          outSpan.className = "transfer-out";
+          const inSpan = document.createElement("span");
+          inSpan.className = "transfer-in";
+
+          if (activeFilter === fromAcc) {
+            amountEl.className = "history-amount withdraw";
+            amountEl.textContent = `-${formatNumber(item.amount)} ကျပ်`;
+            tagEl.className = "account-tag transfer";
+            outSpan.textContent = ACCOUNT_LABELS[fromAcc];
+            inSpan.textContent = ACCOUNT_LABELS[toAcc];
+            tagEl.appendChild(outSpan);
+            tagEl.appendChild(document.createTextNode(" → "));
+            tagEl.appendChild(inSpan);
+          } else if (activeFilter === toAcc) {
+            amountEl.className = "history-amount deposit";
+            amountEl.textContent = `+${formatNumber(item.amount)} ကျပ်`;
+            tagEl.className = "account-tag transfer";
+            outSpan.textContent = ACCOUNT_LABELS[fromAcc];
+            inSpan.textContent = ACCOUNT_LABELS[toAcc];
+            tagEl.appendChild(outSpan);
+            tagEl.appendChild(document.createTextNode(" → "));
+            tagEl.appendChild(inSpan);
+          } else {
+            amountEl.className = "history-amount transfer";
+            const outAmt = document.createElement("span");
+            outAmt.className = "transfer-out";
+            outAmt.textContent = `-${formatNumber(item.amount)}`;
+            const inAmt = document.createElement("span");
+            inAmt.className = "transfer-in";
+            inAmt.textContent = `+${formatNumber(item.amount)}`;
+            amountEl.appendChild(outAmt);
+            amountEl.appendChild(document.createTextNode(" / "));
+            amountEl.appendChild(inAmt);
+            amountEl.appendChild(document.createTextNode(" ကျပ်"));
+
+            tagEl.className = "account-tag transfer";
+            outSpan.textContent = ACCOUNT_LABELS[fromAcc];
+            inSpan.textContent = ACCOUNT_LABELS[toAcc];
+            tagEl.appendChild(outSpan);
+            tagEl.appendChild(document.createTextNode(" → "));
+            tagEl.appendChild(inSpan);
+          }
+          const noteText = item.note ? `${item.note} · ` : "ငွေလွှဲ · ";
+          metaEl.textContent = `${noteText}${item.time}`;
+        } else {
+          const acc = normalizeAccount(item.account);
+          amountEl.className = "history-amount " + (isWithdraw ? "withdraw" : "deposit");
+          const sign = isWithdraw ? "-" : "+";
+          amountEl.textContent = `${sign}${formatNumber(item.amount)} ကျပ်`;
+          tagEl.className = "account-tag " + acc;
+          tagEl.textContent = ACCOUNT_LABELS[acc];
+          const label = isWithdraw ? "ထုတ်ယူ" : "ထည့်သွင်း";
+          const noteText = item.note ? `${item.note} · ` : `${label} · `;
+          metaEl.textContent = `${noteText}${item.time}`;
+        }
+
+        topRow.appendChild(amountEl);
+        topRow.appendChild(tagEl);
+        if (item.member) {
+          const memberTag = document.createElement("span");
+          memberTag.className = "member-tag";
+          memberTag.textContent = item.member;
+          topRow.appendChild(memberTag);
+        }
+
+        info.appendChild(topRow);
+        info.appendChild(metaEl);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-delete";
+        delBtn.textContent = "×";
+        delBtn.setAttribute("aria-label", "ဒီမှတ်တမ်းကို ဖျက်မယ်");
+        delBtn.addEventListener("click", () => deleteEntry(item.id));
+
+        li.appendChild(info);
+        li.appendChild(delBtn);
+        historyList.appendChild(li);
+      });
+    }
+
+    function computeMemberTotals(list) {
+      const totals = {};
+      members.forEach((m) => { totals[m] = 0; });
+      list.forEach((item) => {
+        if (item.type === "transfer") return;
+        const m = item.member || members[0];
+        if (typeof totals[m] !== "number") totals[m] = 0;
+        totals[m] += item.type === "withdraw" ? -item.amount : item.amount;
+      });
+      return totals;
+    }
+
+    function renderMemberSelector() {
+      memberSelectorEl.innerHTML = "";
+      if (!members.includes(selectedMember)) {
+        selectedMember = members[0];
+      }
+      members.forEach((name) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "member-btn" + (name === selectedMember ? " active" : "");
+        btn.textContent = name;
+        btn.addEventListener("click", () => {
+          selectedMember = name;
+          renderMemberSelector();
+        });
+        memberSelectorEl.appendChild(btn);
+      });
+    }
+
+    function updateMembersUI() {
+      const totals = computeMemberTotals(history);
+      const allNames = Object.keys(totals);
+      memberCountEl.textContent = `${allNames.length} ဦး`;
+      memberListEl.innerHTML = "";
+
+      allNames.forEach((name) => {
+        const amt = Math.max(0, totals[name] || 0);
+        const pct = totalSaved > 0 ? Math.round((amt / totalSaved) * 100) : 0;
+
+        const row = document.createElement("div");
+        row.className = "member-row";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "member-row-name";
+        nameEl.textContent = `${name}`;
+
+        const amtEl = document.createElement("div");
+        amtEl.className = "member-row-amount";
+        amtEl.textContent = `${formatNumber(amt)} ကျပ် (${pct}%)`;
+
+        row.appendChild(nameEl);
+        row.appendChild(amtEl);
+        memberListEl.appendChild(row);
+      });
+    }
+
+    function addMember() {
+      const name = newMemberInput.value.trim();
+      if (!name) {
+        showMessage("အဖွဲ့ဝင်နာမည် ရိုက်ထည့်ပေးပါ", "err");
+        return;
+      }
+      if (members.includes(name)) {
+        showMessage("ဒီနာမည်က စာရင်းထဲမှာ ရှိပြီးသားပါ", "err");
+        return;
+      }
+      members.push(name);
+      selectedMember = name;
+      newMemberInput.value = "";
+      saveData();
+      renderMemberSelector();
+      updateMembersUI();
+      showMessage(`${name} ကို အဖွဲ့ထဲ ထည့်ပြီးပါပြီ!`, "ok");
+    }
+
+    function updateDisplay(animate = true) {
+      totalDisplay.textContent = formatNumber(totalSaved);
+      if (animate) {
+        totalBox.classList.remove("bump");
+        void totalBox.offsetWidth;
+        totalBox.classList.add("bump");
+        setTimeout(() => totalBox.classList.remove("bump"), 220);
+      }
+      updateWalletUI();
+      renderMemberSelector();
+      updateMembersUI();
+      updateSummaryUI();
+      updateGoalUI();
+      renderHistory();
+    }
+
+    function addSavings(amount, defaultNote = "") {
+      const value = Number(amount);
+      if (!Number.isFinite(value) || value <= 0) {
+        showMessage("၀ ထက်ကြီးတဲ့ ငွေပမာဏကို ရိုက်ထည့်ပေးပါ", "err");
+        return;
+      }
+
+      const note = noteInput.value.trim() || defaultNote;
+      const entry = {
+        id: Date.now().toString() + "-" + Math.random().toString(16).slice(2, 6),
+        type: "deposit",
+        member: selectedMember,
+        account: selectedAccount,
+        amount: value,
+        note: note,
+        time: formatTimeNow()
+      };
+
+      history.unshift(entry);
+      totalSaved = Math.max(0, computeTotal(history));
+      amountInput.value = "";
+      noteInput.value = "";
+
+      saveData();
+      updateDisplay(true);
+      showMessage(`${ACCOUNT_LABELS[selectedAccount]} ထဲ +${formatNumber(value)} ကျပ် ထည့်ပြီးပါပြီ!`, "ok");
+    }
+
+    function withdrawSavings(amount) {
+      const value = Number(amount);
+      if (!Number.isFinite(value) || value <= 0) {
+        showMessage("၀ ထက်ကြီးတဲ့ ထုတ်ယူမည့်ပမာဏကို ရိုက်ထည့်ပေးပါ", "err");
+        return;
+      }
+
+      const balances = computeBalances(history);
+      const currentAccBalance = balances[selectedAccount] || 0;
+      if (value > currentAccBalance) {
+        showMessage(
+          `${ACCOUNT_LABELS[selectedAccount]} လက်ကျန် ${formatNumber(Math.max(0, currentAccBalance))} ကျပ် ထက် ပိုထုတ်လို့မရပါ`,
+          "err"
+        );
+        return;
+      }
+
+      const note = noteInput.value.trim();
+      const entry = {
+        id: Date.now().toString() + "-" + Math.random().toString(16).slice(2, 6),
+        type: "withdraw",
+        member: selectedMember,
+        account: selectedAccount,
+        amount: value,
+        note: note,
+        time: formatTimeNow()
+      };
+
+      history.unshift(entry);
+      totalSaved = Math.max(0, computeTotal(history));
+      amountInput.value = "";
+      noteInput.value = "";
+
+      saveData();
+      updateDisplay(true);
+      showMessage(`${ACCOUNT_LABELS[selectedAccount]} မှ -${formatNumber(value)} ကျပ် ထုတ်ယူပြီးပါပြီ`, "ok");
+    }
+
+    function deleteEntry(id) {
+      const target = history.find((item) => item.id === id);
+      if (!target) return;
+
+      const nextHistory = history.filter((item) => item.id !== id);
+      const nextBalances = computeBalances(nextHistory);
+      const negativeAcc = Object.keys(nextBalances).find((key) => nextBalances[key] < 0);
+
+      if (negativeAcc) {
+        showMessage(
+          `ဒီမှတ်တမ်းကိုဖျက်ရင် ${ACCOUNT_LABELS[negativeAcc]} လက်ကျန် အနုတ်ဖြစ်သွားပါမယ်—အခြားမှတ်တမ်းကို အရင်ဖျက်ပေးပါ`,
+          "err"
+        );
+        return;
+      }
+
+      history = nextHistory;
+      totalSaved = Math.max(0, computeTotal(history));
+
+      saveData();
+      updateDisplay(true);
+      showMessage(`${formatNumber(target.amount)} ကျပ် မှတ်တမ်းကို ဖျက်လိုက်ပါပြီ`, "ok");
+    }
+
+    function updateGoal() {
+      const newGoal = Number(goalInput.value);
+      if (!Number.isFinite(newGoal) || newGoal <= 0) {
+        showMessage("၀ ထက်ကြီးတဲ့ ရည်မှန်းချက်ပမာဏကို ရိုက်ထည့်ပေးပါ", "err");
+        return;
+      }
+
+      savingsGoal = newGoal;
+      goalInput.value = "";
+      saveData();
+      updateGoalUI();
+      showMessage(`ရည်မှန်းချက်ကို ${formatNumber(savingsGoal)} ကျပ် ပြောင်းပြီးပါပြီ!`, "ok");
+    }
+
+    accountButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedAccount = normalizeAccount(btn.dataset.account);
+        accountButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderHistory();
+      });
+    });
+
+    let walletFlashTimer = null;
+
+    function flashWalletChange(fromAcc, toAcc) {
+      const map = {
+        cash: cashBalanceEl,
+        kbz: kbzBalanceEl,
+        aya: ayaBalanceEl
+      };
+      Object.values(map).forEach((el) => {
+        el.classList.remove("flash-out", "flash-in");
+      });
+      if (map[fromAcc]) map[fromAcc].classList.add("flash-out");
+      if (map[toAcc]) map[toAcc].classList.add("flash-in");
+      if (walletFlashTimer) clearTimeout(walletFlashTimer);
+      walletFlashTimer = setTimeout(() => {
+        Object.values(map).forEach((el) => {
+          el.classList.remove("flash-out", "flash-in");
+        });
+      }, 2200);
+    }
+
+    function transferSavings() {
+      const fromAcc = normalizeAccount(transferFrom.value);
+      const toAcc = normalizeAccount(transferTo.value);
+      const value = Number(transferAmountInput.value);
+
+      if (fromAcc === toAcc) {
+        showMessage("လွှဲမည့်အကောင့်နဲ့ လက်ခံမည့်အကောင့် မတူအောင် ရွေးပေးပါ", "err");
+        return;
+      }
+      if (!Number.isFinite(value) || value <= 0) {
+        showMessage("၀ ထက်ကြီးတဲ့ လွှဲမည့်ပမာဏကို ရိုက်ထည့်ပေးပါ", "err");
+        return;
+      }
+
+      const balances = computeBalances(history);
+      if (value > (balances[fromAcc] || 0)) {
+        showMessage(
+          `${ACCOUNT_LABELS[fromAcc]} လက်ကျန် ${formatNumber(Math.max(0, balances[fromAcc] || 0))} ကျပ် ထက် ပိုလွှဲလို့မရပါ`,
+          "err"
+        );
+        return;
+      }
+
+      const entry = {
+        id: Date.now().toString() + "-" + Math.random().toString(16).slice(2, 6),
+        type: "transfer",
+        member: selectedMember,
+        from: fromAcc,
+        to: toAcc,
+        amount: value,
+        note: noteInput.value.trim(),
+        time: formatTimeNow()
+      };
+
+      history.unshift(entry);
+      transferAmountInput.value = "";
+      noteInput.value = "";
+
+      saveData();
+      updateDisplay(true);
+      flashWalletChange(fromAcc, toAcc);
+      showMessage(`${ACCOUNT_LABELS[fromAcc]} (-${formatNumber(value)}) → ${ACCOUNT_LABELS[toAcc]} (+${formatNumber(value)}) လွှဲပြီးပါပြီ!`, "ok");
+    }
+
+    transferBtn.addEventListener("click", transferSavings);
+
+    transferAmountInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        transferSavings();
+      }
+    });
+
+    addBtn.addEventListener("click", () => {
+      addSavings(amountInput.value);
+    });
+
+    withdrawBtn.addEventListener("click", () => {
+      withdrawSavings(amountInput.value);
+    });
+
+    amountInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        addSavings(amountInput.value);
+      }
+    });
+
+    noteInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        addSavings(amountInput.value);
+      }
+    });
+
+    addMemberBtn.addEventListener("click", addMember);
+
+    newMemberInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        addMember();
+      }
+    });
+
+    setGoalBtn.addEventListener("click", updateGoal);
+
+    goalInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        updateGoal();
+      }
+    });
+
+    quickButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        addSavings(btn.dataset.amount, "အမြန်ထည့်");
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      totalSaved = 0;
+      history = [];
+      saveData();
+      updateDisplay(true);
+      showMessage("စုထားငွေနဲ့ မှတ်တမ်းကို ရှင်းလင်းလိုက်ပါပြီ", "ok");
+    });
+
+    function loadGroupLocal(groupId) {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY + "_" + groupId) || localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Number.isFinite(parsed.savingsGoal) && parsed.savingsGoal > 0) {
+          savingsGoal = parsed.savingsGoal;
+        }
+        if (Array.isArray(parsed.members) && parsed.members.length > 0) {
+          const clean = parsed.members.map((m) => String(m).trim()).filter(Boolean);
+          if (clean.length > 0) {
+            members = clean;
+            selectedMember = members[0];
+          }
+        }
+        if (Array.isArray(parsed.history)) {
+          history = parsed.history
+            .filter((item) => item && Number.isFinite(item.amount) && item.amount > 0)
+            .map((item) => {
+              if (item.type === "transfer") {
+                return {
+                  ...item,
+                  type: "transfer",
+                  from: normalizeAccount(item.from),
+                  to: normalizeAccount(item.to)
+                };
+              }
+              return {
+                ...item,
+                type: item.type === "withdraw" ? "withdraw" : "deposit",
+                account: normalizeAccount(item.account)
+              };
+            });
+          totalSaved = Math.max(0, computeTotal(history));
+        }
+      } catch (e) {
+        // Keep defaults
+      }
+    }
+
+    function connectGroup(groupId) {
+      currentGroupId = sanitizeGroupId(groupId);
+      groupIdInput.value = currentGroupId;
+      try { localStorage.setItem(GROUP_KEY, currentGroupId); } catch (e) {}
+
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      if (!db) {
+        setSyncStatus("🟠 အော့ဖ်လိုင်း (ဒီဖုန်းထဲပဲ သိမ်းနေပါတယ်)", "offline");
+        return;
+      }
+
+      setSyncStatus("☁️ Cloud ချိတ်ဆက်နေပါတယ်...", "");
+      try {
+        const ref = doc(db, "groups", currentGroupId);
+        unsubscribeSnapshot = onSnapshot(ref, (snap) => {
+          cloudReady = true;
+          setSyncStatus(`🟢 Live Sync (${currentGroupId})`, "live");
+
+          if (snap.exists()) {
+            const parsed = snap.data();
+            if (Number.isFinite(parsed.savingsGoal) && parsed.savingsGoal > 0) {
+              savingsGoal = parsed.savingsGoal;
+            }
+            if (Array.isArray(parsed.members) && parsed.members.length > 0) {
+              const clean = parsed.members.map((m) => String(m).trim()).filter(Boolean);
+              if (clean.length > 0) {
+                members = clean;
+                if (!members.includes(selectedMember)) selectedMember = members[0];
+              }
+            }
+            if (Array.isArray(parsed.history)) {
+              history = parsed.history
+                .filter((item) => item && Number.isFinite(item.amount) && item.amount > 0)
+                .map((item) => {
+                  if (item.type === "transfer") {
+                    return {
+                      ...item,
+                      type: "transfer",
+                      from: normalizeAccount(item.from),
+                      to: normalizeAccount(item.to)
+                    };
+                  }
+                  return {
+                    ...item,
+                    type: item.type === "withdraw" ? "withdraw" : "deposit",
+                    account: normalizeAccount(item.account)
+                  };
+                });
+              totalSaved = Math.max(0, computeTotal(history));
+            }
+            saveData(true);
+            updateDisplay(false);
+          } else {
+            // Create the initial shared doc from local state
+            saveData(false);
+          }
+        }, () => {
+          cloudReady = false;
+          setSyncStatus("🟠 Firestore မချိတ်နိုင်သေးပါ (ဒီဖုန်းထဲပဲ သိမ်းနေပါတယ်)", "offline");
+        });
+      } catch (e) {
+        cloudReady = false;
+        setSyncStatus("🟠 အော့ဖ်လိုင်း (ဒီဖုန်းထဲပဲ သိမ်းနေပါတယ်)", "offline");
+      }
+    }
+
+    joinGroupBtn.addEventListener("click", () => {
+      const nextId = sanitizeGroupId(groupIdInput.value);
+      loadGroupLocal(nextId);
+      updateDisplay(false);
+      connectGroup(nextId);
+      showMessage(`အဖွဲ့ကုဒ် "${nextId}" သို့ ဝင်ပြီးပါပြီ!`, "ok");
+    });
+
+    groupIdInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        joinGroupBtn.click();
+      }
+    });
+
+    try {
+      const savedGroup = localStorage.getItem(GROUP_KEY);
+      if (savedGroup) currentGroupId = sanitizeGroupId(savedGroup);
+    } catch (e) {}
+
+    loadGroupLocal(currentGroupId);
+    updateDisplay(false);
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+      connectGroup(currentGroupId);
+    } catch (e) {
+      setSyncStatus("🟠 အော့ဖ်လိုင်း (ဒီဖုန်းထဲပဲ သိမ်းနေပါတယ်)", "offline");
+    }
+  </script>
+</body>
+</html>
